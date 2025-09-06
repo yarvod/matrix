@@ -1,0 +1,21 @@
+# Project
+.env
+.env.*
+data/
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
+logs/
+
+# Python caches (some Synapse tooling is Python-based)
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Editor
+.idea/
+.vscode/
+

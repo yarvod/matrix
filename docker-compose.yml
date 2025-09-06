@@ -1,0 +1,35 @@
+services:
+  synapse:
+    image: matrixdotorg/synapse:latest
+    container_name: matrix-synapse
+    restart: unless-stopped
+    environment:
+      - SYNAPSE_SERVER_NAME=${SERVER_NAME}
+      - SYNAPSE_REPORT_STATS=yes
+    volumes:
+      - ./data/synapse:/data
+    ports:
+      - "8008:8008"   # Client-server (HTTP)
+      - "8448:8448"   # Federation (HTTPS/TLS terminated upstream or direct)
+    depends_on:
+      - db
+
+    # Notes:
+    # - First run requires generating config to ./data/synapse (see README or `make gen-config`).
+    # - For production, place Synapse behind a reverse proxy (Caddy/Traefik/Nginx) for TLS.
+
+  db:
+    image: postgres:15-alpine
+    container_name: matrix-postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
